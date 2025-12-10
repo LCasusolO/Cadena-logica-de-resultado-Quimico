@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Seguridad Química en la Region de las Américas</title>
+    <style>
+        /* --- FUENTE Y ESTILOS BASE --- */
+        :root {
+            /* --- PALETA DE COLORES REFINADA --- */
+            
+            /* Paleta Verde */
+            --color-green-primary: #3AB14B;
+            --color-green-light: #EFF8EF;
+            --color-green-dark: #2A8C39;
+            --color-focus-green: #196727;
+            --color-focus-green-light: #e0f2e3;
+
+            /* Paleta Celeste */
+            --color-blue-primary: #00B0F0;
+            --color-blue-light: #E0F5FF;
+            --color-blue-dark: #008BC0;
+            --color-focus-blue: #005C8C;
+            --color-focus-blue-light: #C0E9FF;
+            
+            /* Paleta General */
+            --color-primary-dark: #00539B; /* Azul Marino */
+            --color-accent: #F7931E;       /* Naranja */
+            --color-light-bg: #EAF4FC;
+            --color-accent-light-bg: #FFF3E6;
+            
+            /* Paleta Temática */
+            --color-water-theme: #00B0F0;       /* Celeste (Agua) */
+            --color-sanitation-theme: #3AB14B; /* Verde (Saneamiento) */
+
+            /* --- MAPEO DE PALETA PARA ESTE DOCUMENTO --- */
+            /* Aquí asignamos las nuevas variables a las variables que usa el CSS actual */
+            --col-1: var(--color-accent);           /* Naranja */
+            --col-2: var(--color-sanitation-theme); /* Verde (Output) */
+            --col-3: var(--color-water-theme);      /* Celeste (Outcome) */
+            --col-4: var(--color-primary-dark);     /* Azul Marino (Impact) */
+
+            /* --- Variables de UI Base (Conservadas) --- */
+            --text-light: #ffffff;
+            --bg-body: #f4f7f9;
+            --card-bg: #ffffff;
+            --arrow-color: #cccccc;
+            --text-color: #333;
+        }
+
+        /* --- NUEVO: Estilos de Header --- */
+        .main-header {
+            width: 100%; /* Ocupa todo el ancho */
+            display: flex;
+            justify-content: center; 
+            align-items: center;
+            border-bottom: 2px solid rgba(0, 83, 155, 0.1); 
+            padding: 1rem 0;
+            box-sizing: border-box;
+            /* Fondo blanco SÓLIDO para tapar la imagen de fondo en la zona del header */
+            background-color: #ffffff; 
+            z-index: 10; /* Asegura que esté por encima si fuera necesario */
+        }
+        
+        .header-content {
+            width: 100%;
+            max-width: 1400px;
+            padding: 0 2rem; /* Padding interno para alinear con el contenido */
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        
+        .header-logo {
+            height: 80px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        /* --- Fin Estilos de Header --- */
+        
+        /* --- Título principal (MODIFICADO CON CAJA TRANSPARENTE) --- */
+        .main-title {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--color-primary-dark);
+            margin: 0;
+            line-height: 1.2;
+            text-align: center;
+            
+            /* --- ESTILOS DE CAJA (BOX) --- */
+            background-color: rgba(255, 255, 255, 0.85); /* Blanco al 85% de opacidad */
+            backdrop-filter: blur(5px); /* Efecto borroso detras */
+            -webkit-backdrop-filter: blur(5px);
+            
+            padding: 1.5rem 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 50, 100, 0.15);
+            
+            /* Centrado */
+            margin: 1.5rem auto 0 auto;
+            width: auto;
+            max-width: 90%;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            
+            /* --- CONFIGURACIÓN DE IMAGEN DE FONDO (RESTAURADA) --- */
+            background-image: url('fondo.png'); 
+            background-size: cover;            
+            background-position: center;        
+            background-attachment: fixed;        
+            background-repeat: no-repeat;        
+            /* ----------------------------------------------- */
+
+            margin: 0;
+            padding: 0;
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem; /* Espacio vertical entre elementos */
+            min-height: 100vh;
+            color: var(--text-color);
+            box-sizing: border-box;
+            padding-bottom: 2rem; /* Espacio solo al final de la página */
+        }
+
+        /* --- CONTENEDOR PRINCIPAL (Mobile First) --- */
+        .logic-chain-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 1400px;
+            width: calc(100% - 4rem); /* Restamos espacio para los márgenes laterales */
+        }
+
+        /* --- TARJETAS (ITEMS) --- */
+        .chain-item {
+            flex: 1;
+            background: transparent; /* Fondo transparente para que solo se vea el contenido */
+            /* Quitamos el shadow del contenedor principal para que no se vea una caja vacía */
+            box-shadow: none; 
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        /* Aplicamos el fondo y la sombra a las partes visibles */
+        .chain-item.active {
+             /* Opcional: Si quieres sombra general al abrirse */
+        }
+
+        /* Flechas Conectoras (Mobile: Abajo) */
+        .chain-item::after {
+            content: '▼';
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--arrow-color);
+            font-size: 24px;
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        .chain-item:last-child::after { display: none; }
+        .chain-item:not(:last-child) { margin-bottom: 25px; }
+
+
+        /* -----------------------------------------------------------
+            MODIFICACIÓN PRINCIPAL: HEADER Y CONTENIDO PLEGABLE
+            ----------------------------------------------------------- */
+
+        /* --- CABECERA (TÍTULO CLICABLE) --- */
+        .item-header {
+            padding: 20px 25px;
+            cursor: pointer;
+            color: var(--text-light);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.25rem;
+            user-select: none;
+            
+            /* ESTADO INICIAL: Bordes totalmente redondeados */
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08); /* Sombra en el header */
+            
+            transition: background-color 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .item-header:hover {
+            opacity: 0.95;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .toggle-icon {
+            font-size: 1.8rem;
+            font-weight: 300;
+            transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* Colores Específicos por Columna */
+        .item-1 .item-header { background-color: var(--col-1); }
+        .item-2 .item-header { background-color: var(--col-2); }
+        .item-3 .item-header { background-color: var(--col-3); }
+        .item-4 .item-header { background-color: var(--col-4); }
+
+        /* --- CUANDO ESTÁ ACTIVO (ABIERTO) --- */
+        .chain-item.active .item-header {
+            /* Quitamos bordes inferiores para unir con el contenido */
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        
+        .chain-item.active .toggle-icon {
+            transform: rotate(135deg);
+        }
+
+        /* --- CONTENEDOR DE RESUMEN (AHORA OCULTO AL INICIO) --- */
+        .item-summary {
+            background-color: var(--card-bg);
+            overflow: hidden;
+            
+            /* ESTADO INICIAL: CERRADO */
+            max-height: 0;
+            padding: 0 25px; 
+            opacity: 0;
+            
+            transition: all 0.5s cubic-bezier(0.17, 0.84, 0.44, 1);
+            
+            /* Sombra lateral para dar continuidad visual */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        /* ESTADO ACTIVO: ABIERTO */
+        .chain-item.active .item-summary {
+            max-height: 800px; /* Altura máxima suficiente */
+            padding: 20px 25px;
+            opacity: 1;
+        }
+
+        .item-summary .indicator-item {
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+
+        /* --- CONTENIDO DETALLADO (ACORDEÓN) --- */
+        .item-content {
+            max-height: 0;
+            overflow: hidden;
+            background-color: var(--card-bg);
+            padding: 0 25px;
+            opacity: 0; /* Agregamos opacidad para transición suave */
+            
+            /* Bordes inferiores siempre redondeados para cerrar la tarjeta */
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            
+            transition: max-height 0.7s cubic-bezier(0.17, 0.84, 0.44, 1), padding 0.5s ease, opacity 0.5s ease;
+            
+            /* Sombra lateral */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        /* ESTADO ACTIVO: ABIERTO */
+        .chain-item.active .item-content {
+            max-height: 2000px; /* Altura máxima suficiente */
+            opacity: 1;
+            /* El padding se maneja mejor en el .content-inner o dinámicamente, pero aquí mantenemos el lateral */
+        }
+
+        .content-inner {
+            padding-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            border-top: 1px solid #eee; /* Línea separadora sutil */
+            padding-top: 20px;
+        }
+        
+        /* -----------------------------------------------------------
+            FIN MODIFICACIONES
+            ----------------------------------------------------------- */
+        
+        /* --- ESTILO PARA LOS LINKS --- */
+        .link-styled {
+            color: inherit; 
+            text-decoration: none; 
+            border-bottom: 1px dotted currentColor; 
+            transition: all 0.2s ease;
+        }
+        .link-styled:hover {
+            opacity: 0.7; 
+            border-bottom: 1px solid currentColor; 
+            cursor: pointer;
+        }
+        .disease-tag .link-styled {
+            border-bottom: none;
+        }
+        .disease-tag .link-styled:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* --- Estilos para Tarjetas de Indicador (Cols 2 & 3) --- */
+        .indicator-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .indicator-item {
+            background: var(--bg-body);
+            border-radius: 8px;
+            padding: 15px 20px;
+            border-left: 4px solid;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .indicator-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .indicator-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+        .indicator-desc {
+            font-size: 0.95rem;
+            margin: 0;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        /* Colorear bordes de indicadores */
+        .item-1 .indicator-item { border-left-color: var(--col-1); }
+        .item-2 .indicator-item { border-left-color: var(--col-2); }
+        .item-3 .indicator-item { border-left-color: var(--col-3); }
+        .item-4 .indicator-item { border-left-color: var(--col-4); }
+
+        /* --- Estilo para listas DENTRO de tarjetas de indicador (Col 1) --- */
+        .indicator-list-content {
+            padding-left: 20px;
+            margin: 10px 0 0 0;
+            list-style-type: disc;
+        }
+        .indicator-list-content li {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #555;
+            padding-left: 0;
+        }
+        .item-1 .indicator-list-content li::marker { color: var(--col-1); }
+
+
+        /* --- RESPONSIVE (DESKTOP) --- */
+        @media (min-width: 1024px) {
+            .logic-chain-container {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 40px;
+            }
+            .chain-item { margin-bottom: 0; }
+            .chain-item:not(:last-child) { margin-bottom: 0; }
+            .chain-item::after {
+                content: '▶';
+                font-size: 30px;
+                top: 22px;
+                right: -32px;
+                left: auto;
+                bottom: auto;
+                transform: none;
+                opacity: 0.5;
+            }
+        }
+
+        /* --- Header Responsive (Móvil) --- */
+        @media (max-width: 768px) {
+            .header-content {
+                 padding: 0 1.5rem;
+                 justify-content: center;
+            }
+            .header-logo { height: 50px; }
+            .main-title { 
+                font-size: 1.75rem; 
+                padding: 1rem 1.5rem;
+                width: calc(100% - 2rem);
+            }
+            .logic-chain-container { width: calc(100% - 2rem); } 
+        }
+        
+        /* Grid para la lista de enfermedades */
+        .disease-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* --- Estilo para Etiquetas de Enfermedad (Col 4) --- */
+        .disease-tag {
+            background-color: #f0f3f5;
+            color: #555;
+            border: 1px solid #e0e5e9;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: default;
+            display: inline-flex;
+        }
+        .disease-tag:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .item-summary .indicator-item { font-weight: 500; }
+
+    </style>
+</head>
+<body>
+
+<!-- --- Header --- -->
+<header class="main-header">
+    <div class="header-content">
+        <!-- LINK RESTAURADO A TU ARCHIVO LOCAL -->
+        <img src="logo-es.png" alt="Logo OPS" class="header-logo">
+    </div>
+</header>
+
+<!-- Título con caja transparente -->
+<h1 class="main-title">Dashboard de Seguridad Química en la Region de las Américas</h1>
+
+<div class="logic-chain-container">
+
+    <!-- COLUMNA 1: Productos y Servicios -->
+    <div class="chain-item item-1">
+        <div class="item-header" data-js-toggle>
+            <span>Products and Services</span>
+            <span class="toggle-icon">+</span>
+        </div>
+        <div class="item-content">
+            <div class="content-inner">
+                <div class="indicator-list">
+                    <div class="indicator-item">
+                        <span class="indicator-title">Lineamientos, Herramientas y Protocolos</span>
+                        <ul class="indicator-list-content">
+                            <li>
+                                <a href="https://www.unep.org/resources/global-framework-chemicals-planet-free-harm-chemicals-and-waste" target="_blank" class="link-styled">Marco Global de Químicos (GFC) – Líneas de acción priorizadas</a></li>
+                            <li>
+                                <a href="https://apps.who.int/gb/ebwha/pdf_files/WHA76/A76_R17-en.pdf" target="_blank" class="link-styled">WHA 76.17: Fortalecimiento de la prevención, preparación y respuesta ante emergencias químicas</a></li>
+                            <li>
+                                <a href="https://www.who.int/publications/i/item/WHO-FWC-PHE-EPE-17.03" target="_blank" class="link-styled">Hoja de ruta de sustancias químicas de la OMS</a></li>
+                            <li>
+                                <a href="https://www.who.int/publications/i/item/9789240009523" target="_blank" class="link-styled">Directrices para centros toxicológicos (CIAT): capacidades mínimas esenciales</a></li>
+                            <li>
+                                <a href="https://www.who.int/teams/environment-climate-change-and-health/chemical-safety-and-health/incidents-poisonings/prevention-and-management-of-cases-of-poisoning" class="link-styled">Directrices de vigilancia de intoxicaciones agudas y crónicas</a></li>
+                            <li>
+                                <a href="https://www.paho.org/en/topics/chemicals" target="_blank" class="link-styled">Protocolos de vigilancia de plomo, mercurio y plaguicidas (página general de químicos OPS, con enlaces a cada tema)</a></li>
+                            <li>
+                                <a href="https://www.who.int/tools/risk-assessment-tools-for-member-states" target="_blank" class="link-styled">Herramientas de evaluación rápida de riesgo químico (RAPQ, SARAR, Quick Risk Assessment Tools) – página OMS de herramientas de evaluación de riesgo</a></li>
+                            <li>
+                                <a href="https://campus.paho.org/es/curso/agua_emergencias_establecimientos_salud" target="_blank" class="link-styled">WASH-PRESS – Módulo de seguridad química en establecimientos de salud (curso WASH PRESS en el CVSP)</a></li>
+                            <li>
+                                <a href="https://www.who.int/publications/i/item/9789241547797" target="_blank" class="link-styled">Manual para respuesta a incidentes químicos (gestión de incidentes químicos en salud pública)</a></li>
+                             <li>
+                                <a href="https://www.who.int/health-topics/international-health-regulations#tab=tab_2" target="_blank" class="link-styled">Marco de capacidades básicas del RSI para sustancias químicas (eventos químicos y RSI)</a></li>
+                        </ul>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-title">Cursos y Programas de Capacitación</span>
+                        <ul class="indicator-list-content">
+                            <li>
+                                <a href="https://campus.paho.org/es/curso/salud-incidentes-quimicos" target="_blank" class="link-styled">Curso OPS/OMS de Gestión de Incidentes Químicos (CVSP)</a></li>
+                            <li>
+                                <a href="https://campus.paho.org/es/curso/curso-basico-toxicologia-clinica-i-edicion-republica-dominicana-2024" class="link-styled">Curso de Toxicología Clínica – OPS/CIAT (ejemplo: curso básico de toxicología clínica, CVSP)</a></li>
+                            <li>
+                                <a href="https://campus.paho.org/es/curso/el-plomo-un-metal-toxico-de-preocupacion-en-la-salud-publica-2023" class="link-styled">Curso sobre Metales Pesados – Plomo</a></li>
+                            <li>
+                                <a href="https://campus.paho.org/es/curso/efectos-del-mercurio-en-la-salud-y-en-el-ambiente-y-consideraciones-bajo-el-convenio-de" class="link-styled">Curso sobre Metales Pesados – Mercurio</a></li>
+                            <li>
+                                <a href="https://campus.paho.org/es/curso/curso-virtual-diagnostico-tratamiento-y-prevencion-de-intoxicaciones-agudas-causadas-por-0" class="link-styled">Curso de Gestión de Plaguicidas Altamente Peligrosos (PAP) – curso virtual OPS sobre intoxicaciones por plaguicidas</a></li>
+                            <li>
+                                <a href="https://campus.paho.org/mooc/course/index.php?categoryid=57" class="link-styled">Curso de Vigilancia en Salud Ambiental Química – CVSP (categoría de cursos de seguridad química / determinantes ambientales)</a></li>
+                            <li>
+                                <a href="https://www.paho.org/en/events/webinar-microplastics-health-and-environmental-challenges-august-10-2023" class="link-styled">MOOC en desarrollo: Microplásticos, Plomo, evaluación del riesgo</a></li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA 2: Output Indicator -->
+    <div class="chain-item item-2">
+        <div class="item-header" data-js-toggle>
+            <span>Output Indicator</span>
+            <span class="toggle-icon">+</span>
+        </div>
+
+        <div class="item-content">
+            <div class="content-inner">
+                <div class="indicator-list">
+                    <div class="indicator-item">
+                        <span class="indicator-title">PAHO OPT 1.1.8.b</span>
+                        <p class="indicator-desc"> 
+                            <a href="#" target="_blank" class="link-styled"> 
+                        Number of countries and territories provided with technical cooperation to strengthen capacities for the management of chemicals and hazardous waste
+                            </a>
+                        </p>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-title">PAHO OPT 1.1.8.e</span>
+                        <p class="indicator-desc"> 
+                            <a href="#" target="_blank" class="link-styled">
+                                Number of countries and territories implementing chemical safety  and hazardous waste plans, policies, programs, and/or interventions aligned with the WHOs chemicals roadmap and the Global Framework of Chemicals
+                            </a>
+                        </p>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-title">Surveillance Capability</span>
+                        <p class="indicator-desc"> 
+                            <a href="#" target="_blank" class="link-styled">
+                                No. of countries with CIAT /laboratories and surveillance capacity
+                            </a>
+                        </p>
+                        <p>                             
+                        </p>
+                        <span class="indicator-title">Emergency Response</span>
+                        <p class="indicator-desc"> 
+                            <a href="#" target="_blank" class="link-styled">
+                                No. of countries with Chemical emergency response capacity
+                            </a>
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA 3: Outcome Indicator -->
+    <div class="chain-item item-3">
+        <div class="item-header" data-js-toggle>
+            <span>Outcome Indicator</span>
+            <span class="toggle-icon">+</span>
+        </div>
+
+        <div class="item-content">
+            <div class="content-inner">
+                <div class="indicator-list">
+                    <div class="indicator-item">
+                        <span class="indicator-title">PAHO OCM 1.1.7</span>
+                        <p class="indicator-desc">
+                            <a href="" target="_blank" class="link-styled">
+                                Countries and territories that have established capacity within the health sector to address chemical safety. Capacity is measured by the implementation of activities across four action areas outlined in the WHO Chemicals Road Map: i) Risk reduction, ii) Knowledge and evidence; iii) Institutional capacity, and iv) Leadership and coordination (within the health sector and across sectors).
+                            </a>
+                        </p>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-title">Target 3.9</span>
+                        <p class="indicator-desc">
+                            <a href="" target="_blank" class="link-styled">
+                                Significantly reduce deaths and illnesses caused by air pollution, contaminated water, and exposure to hazardous chemicals.
+                                <b>3.9.2 – Mortality attributable to chemical exposure</b>
+                            </a>
+                        </p>
+                        <p></p>
+                        
+                        <span class="indicator-title">Target 6.3</span>
+                        <p class="indicator-desc">
+                            <a href="" target="_blank" class="link-styled">
+                                By 2030, improve water quality by reducing pollution, eliminating dumping and minimising the emission of chemicals and hazardous materials
+                            <b>Indicators 6.3.1 Proportion of properly treated wastewater (also included chemical, metal, toxic)</b>    
+                            </a>
+                        </p>
+                        <p></p>
+
+                        <span class="indicator-title">Target 12.4</span>
+                        <p class="indicator-desc">
+                            <a href="" target="_blank" class="link-styled">
+                                By 2020, achieve environmentally sound management of chemicals and wastes throughout their life cycle, and significantly reduce their releases to air, water and soil.
+                            </a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA 4: Impact Indicator -->
+    <div class="chain-item item-4">
+        <div class="item-header" data-js-toggle>
+            <span>Impact Indicator</span>
+            <span class="toggle-icon">+</span>
+        </div>
+
+        <div class="item-content">
+            <div class="content-inner">              
+                <div class="indicator-list">
+
+                    <div class="indicator-item">
+                        <ul class="indicator-list-content">
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Number of countries implementing chemical safety plans, protocols and surveillance systems</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Part of the PAHO/WHO Core Capabilities Framework for Chemicals</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">No. of countries with a National Chemical Safety Plan (PNSQ)</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">No. of countries with surveillance systems for chemical poisoning</a></li>
+                            <li>
+                                <a href="#" class="link-styled">No. of people trained in chemical incident response</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">No. of countries with laboratories with capacity for heavy metals and organic toxins</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">No. of countries with chemical emergency response capacity</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">No. of countries that have strengthened their CIAT (Toxicological Information and Advisory Centres)</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Percentage of national expenditure on chemical surveillance and chemical emergencies</a></li>
+                        </ul>  
+                    </div>
+
+                    <div class="indicator-item">
+                        <ul class="indicator-list-content">
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">SDG 3.9.2. Mortality rate attributed to exposure to hazardous chemicals (per 100,000 population)</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Proportion of countries with active surveillance for pesticide poisoning (%)</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Proportion of countries with updated lead/mercury surveillance guidelines (%)</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Percentage of health facilities with safe chemical handling protocols (%)</a></li>
+                            <li>
+                                <a href="#" class="link-styled">Percentage of industrial wastewater with chemical monitoring (%)</a></li>
+                            <li>
+                                <a href="#" target="_blank" class="link-styled">Countries reporting chemical data to the IHR (% compliance with basic chemical capacities)</a></li>
+                        </ul>                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('click', function(e) {
+        const header = e.target.closest('[data-js-toggle]');
+        if (!header) return; 
+        const item = header.parentElement; 
+        item.classList.toggle('active');
+        const icon = item.querySelector('.toggle-icon');
+        if (item.classList.contains('active')) {
+            icon.textContent = '+'; 
+            /* El icono rota gracias al CSS, no necesitas cambiar el texto a '-' si prefieres la animación de giro */
+        } else {
+            icon.textContent = '+';
+        }
+    });
+</script>
+
+</body>
+</html>
